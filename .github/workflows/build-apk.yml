@@ -1,0 +1,58 @@
+name: Build APK (debug)
+
+# FloraCek belum punya gradlew dan debug.keystore di repo, dan
+# app/google-services.json belum ada (strategi WARN di build.gradle.kts,
+# jadi build tetap jalan tapi Firebase tidak aktif saat runtime).
+# Workflow ini menutup ketiga celah itu di CI:
+# - Gradle 9.3.1 dipasang lewat gradle/actions/setup-gradle (tanpa gradlew)
+# - debug.keystore dibuat dulu dengan keytool (debug signingConfig menunjuk ke sana)
+# - APK yang dihasilkan adalah DEBUG (release butuh upload keystore + password)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform 36
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Generate debug keystore
+        run: |
+          keytool -genkey -v \
+            -keystore debug.keystore \
+            -alias androiddebugkey \
+            -storepass android -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Build debug APK
+        run: gradle assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: floracek-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
