@@ -4,6 +4,9 @@ name: Build APK (debug)
 # app/google-services.json belum ada (strategi WARN di build.gradle.kts,
 # jadi build tetap jalan tapi Firebase tidak aktif saat runtime).
 # Workflow ini menutup ketiga celah itu di CI:
+# - SDK Android bawaan runner GitHub dipakai langsung (tanpa action
+#   android-actions/setup-android — v3 gagal di runner terbaru:
+#   "Failed to find package 'tools'", sdkmanager exit 1)
 # - Gradle 9.3.1 dipasang lewat gradle/actions/setup-gradle (tanpa gradlew)
 # - debug.keystore dibuat dulu dengan keytool (debug signingConfig menunjuk ke sana)
 # - APK yang dihasilkan adalah DEBUG (release butuh upload keystore + password)
@@ -16,6 +19,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
 
@@ -25,13 +30,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android platform 36
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          ls "$ANDROID_HOME/cmdline-tools/"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
       - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
