@@ -1,15 +1,9 @@
 name: Build APK (debug)
 
-# FloraCek belum punya gradlew dan debug.keystore di repo, dan
-# app/google-services.json belum ada (strategi WARN di build.gradle.kts,
-# jadi build tetap jalan tapi Firebase tidak aktif saat runtime).
-# Workflow ini menutup ketiga celah itu di CI:
-# - SDK Android bawaan runner GitHub dipakai langsung (tanpa action
-#   android-actions/setup-android — v3 gagal di runner terbaru:
-#   "Failed to find package 'tools'", sdkmanager exit 1)
-# - Gradle 9.3.1 dipasang lewat gradle/actions/setup-gradle (tanpa gradlew)
-# - debug.keystore dibuat dulu dengan keytool (debug signingConfig menunjuk ke sana)
-# - APK yang dihasilkan adalah DEBUG (release butuh upload keystore + password)
+# FloraCek memakai google-services.json dari Firebase project mypresence-prod
+# (milik Arga) — didaftarkan sebagai aplikasi Android com.aistudio.floracek.qxtmvw.
+# debug.keystore di-commit ke repo supaya SHA-1-nya tetap (terdaftar di Firebase
+# agar Google Sign-In jalan). APK yang dihasilkan adalah DEBUG.
 
 on:
   push:
@@ -41,14 +35,17 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Generate debug keystore
+      - name: Use committed debug keystore
         run: |
-          keytool -genkey -v \
-            -keystore debug.keystore \
-            -alias androiddebugkey \
-            -storepass android -keypass android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
+          if [ ! -f debug.keystore ]; then
+            keytool -genkey -v \
+              -keystore debug.keystore \
+              -alias androiddebugkey \
+              -storepass android -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          ls -l debug.keystore
 
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
