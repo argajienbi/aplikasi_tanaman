@@ -1,9 +1,13 @@
 package com.example.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -56,6 +60,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.R
 import com.example.auth.attemptAutoSignIn
 import com.example.auth.signOutUser
+import com.example.data.firebase.FirebaseAvailability
 import com.example.data.model.Plant
 import com.example.data.network.NetworkMonitor
 import com.example.data.repository.FloraRepository
@@ -123,6 +128,14 @@ private val Destinations = listOf(
 
 @Composable
 fun FloraCekApp() {
+    // Tanpa google-services.json, FirebaseApp tidak ter-init dan pemanggilan
+    // Firebase.auth di bawah langsung melempar IllegalStateException
+    // (force close di layar pertama). Tampilkan layar penjelasan saja.
+    if (!FirebaseAvailability.isConfigured()) {
+        FirebaseNotConfiguredScreen()
+        return
+    }
+
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
@@ -434,6 +447,43 @@ private fun FloraAuthenticatedShell(
                 editingPlant = null
                 prefilledBarcode = null
             }
+        )
+    }
+}
+
+/**
+ * Ditampilkan bila aplikasi di-build tanpa google-services.json.
+ * Tanpa file itu Firebase tidak bisa jalan (login Google + Firestore),
+ * jadi aplikasi berhenti di layar ini dengan penjelasan — bukan crash.
+ * Setelah file google-services.json ditambahkan ke folder app/ dan
+ * aplikasi di-build ulang, layar ini tidak akan muncul lagi.
+ */
+@Composable
+private fun FirebaseNotConfiguredScreen() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "Firebase belum dikonfigurasi",
+            style = MaterialTheme.typography.headlineSmall
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = "Aplikasi ini butuh file google-services.json dari Firebase Console " +
+                "proyek FloraCek. Tanpa file itu, login Google dan penyimpanan data " +
+                "tidak bisa jalan.",
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = "Yang perlu dilakukan:\n" +
+                "1. Minta file google-services.json ke Hananto " +
+                "(Firebase Console → Project settings → Your apps).\n" +
+                "2. Letakkan file itu di folder app/, lalu build ulang aplikasi.",
+            style = MaterialTheme.typography.bodyMedium
         )
     }
 }
