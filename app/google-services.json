@@ -1,0 +1,91 @@
+{
+  "project_info": {
+    "project_number": "1099105297287",
+    "firebase_url": "https://mypresence-prod-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "mypresence-prod",
+    "storage_bucket": "mypresence-prod.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1099105297287:android:162ec724e82db464296922",
+        "android_client_info": {
+          "package_name": "com.aistudio.floracek.qxtmvw"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1099105297287-8sec8o8p6d4ak6dbq4kjuchhr3vgj5sh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.floracek.qxtmvw",
+            "certificate_hash": "2d37b2208b69449454df2312b6f3cc91cac59282"
+          }
+        },
+        {
+          "client_id": "1099105297287-2j2he3d8rdtbhktm6nlr5cg4gfj0n23s.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBGjj35Hbmd4VP4acZqgbLDK8ROQ0nYyNQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1099105297287-2j2he3d8rdtbhktm6nlr5cg4gfj0n23s.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1099105297287-kfucikaesqdgjo9fad1cagl9mh05dnsg.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mypresence"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1099105297287:android:1d72b4cb141dfa6a296922",
+        "android_client_info": {
+          "package_name": "com.mypresence"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1099105297287-2j2he3d8rdtbhktm6nlr5cg4gfj0n23s.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBGjj35Hbmd4VP4acZqgbLDK8ROQ0nYyNQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1099105297287-2j2he3d8rdtbhktm6nlr5cg4gfj0n23s.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1099105297287-kfucikaesqdgjo9fad1cagl9mh05dnsg.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mypresence"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
